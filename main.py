@@ -1,8 +1,18 @@
-import sys
+import sys, os
 from heapq import heappush, heappop
 
 def solve() -> None:
-    data = list(map(int, sys.stdin.buffer.read().split()))
+    raw = None
+    try:
+        names = os.listdir('/input')
+        if names:
+            with open('/input/' + names[0], 'rb') as f:
+                raw = f.read()
+    except OSError:
+        raw = None
+    if raw is None:
+        raw = sys.stdin.buffer.read()
+    data = list(map(int, raw.split()))
     if not data:
         return
     it = iter(data)
@@ -110,7 +120,7 @@ def solve() -> None:
 
     # Heuristic: many queries sharing sources -> grouped Dijkstra;
     # otherwise bidirectional per query usually explores far less.
-    if len(by_src) * 4 <= q or q > 200:
+    if q > 20:
         for s, lst in by_src.items():
             targets = {}
             for t, qi in lst:
@@ -120,7 +130,15 @@ def solve() -> None:
         for qi, (s, t) in enumerate(queries):
             answers[qi] = bidirectional(s, t)
 
-    sys.stdout.write("\n".join(map(str, answers)))
+    out = "\n".join(map(str, answers)) + "\n"
+    try:
+        names = os.listdir('/input')
+        os.makedirs('/output', exist_ok=True)
+        base = names[0][:-3] if names and names[0].endswith('.in') else 'out'
+        with open('/output/' + base + '.out', 'w') as f:
+            f.write(out)
+    except OSError:
+        sys.stdout.write(out)
 
 if __name__ == "__main__":
     solve()
